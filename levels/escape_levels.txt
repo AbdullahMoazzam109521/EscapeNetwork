@@ -1,0 +1,355 @@
+# Vault Heist: The Escape Network - the ten predefined missions.
+# One block per level. V = vertex (label x y), E = edge (from to weight capacity d|u).
+# d = directed (one-way street), u = undirected. Coordinates are fixed (canvas 700 x 440).
+# Q = question (kind a b): 0 out-degree, 1 in-degree, 2 matrix entry, 3 edge count, 4 components, 5 cycle?
+# A level has one ROUND, or two ROUNDs for the missions that must show two outcomes.
+# EXPECT = predefined reference outcome: EXPECT round name value. The loader re-checks every one against
+# the independent Validator oracles and rejects the file if they disagree.
+
+LEVEL 1 1
+TITLE Map the City
+CONCEPT Adjacency list, adjacency matrix and edge list
+MISSION A is the Vault District. The city's one-way streets are shown as a picture, an adjacency list, an adjacency matrix and an edge list. Answer the questions about the map.
+HINT In the matrix, row = street starts here, column = street ends here. A one-way street fills only one of the two cells.
+EXPLAIN All three forms describe the same graph. The list uses O(V+E) memory and finds neighbours fast; the matrix uses O(V*V) memory but answers 'is there a street a->b?' in O(1); the edge list is the simplest and is what Kruskal sorts.
+KIND questions
+START 0
+TARGET 5
+ROUND
+V A 70 220
+V B 210 100
+V C 210 340
+V D 370 100
+V E 370 340
+V F 560 220
+E 0 1 3 0 d
+E 0 2 5 0 d
+E 1 3 2 0 d
+E 2 4 4 0 d
+E 3 5 6 0 d
+E 4 5 1 0 d
+E 1 2 1 0 d
+E 3 4 2 0 d
+ENDROUND
+Q 0 1 0
+Q 1 5 0
+Q 2 2 1
+Q 3 0 0
+EXPECT 0 q0 2
+EXPECT 0 q1 2
+EXPECT 0 q2 0
+EXPECT 0 q3 8
+ENDLEVEL
+
+LEVEL 1 2
+TITLE Scout the Districts
+CONCEPT BFS, DFS, connected components, cycle detection
+MISSION Scout from A. First run BFS: always click the district at the FRONT of the queue. Then run DFS over the whole city. Last, count the separate district groups and decide whether a loop of streets exists.
+HINT BFS uses a queue (first in, first out). DFS uses a stack: it goes deep before it comes back. A graph with V vertices, E edges and C components has a cycle exactly when E > V - C.
+EXPLAIN BFS and DFS both visit each vertex and street once: O(V+E). Components are found by starting a new search at every unvisited vertex. An undirected edge that reaches an already visited vertex (other than its parent) closes a cycle.
+KIND traversal
+START 0
+TARGET 4
+ROUND
+V A 70 110
+V B 190 60
+V C 190 190
+V D 320 130
+V E 450 130
+V F 90 320
+V G 230 370
+V H 370 320
+V I 580 300
+E 0 1 1 0 u
+E 0 2 1 0 u
+E 1 3 1 0 u
+E 2 3 1 0 u
+E 3 4 1 0 u
+E 5 6 1 0 u
+E 6 7 1 0 u
+ENDROUND
+Q 4 0 0
+Q 5 0 0
+EXPECT 0 q0 3
+EXPECT 0 q1 1
+ENDLEVEL
+
+LEVEL 2 1
+TITLE Fastest Escape
+CONCEPT Dijkstra's shortest path
+MISSION Escape from the Vault District (A) to the Airfield (H). Step 1: run Dijkstra by clicking the unsettled district with the smallest tentative distance. Step 2: drive the route you found. Every street adds heat equal to its travel cost.
+HINT Dijkstra always settles the unsettled vertex with the smallest tentative distance, then relaxes its streets. It only works when no travel cost is negative.
+EXPLAIN Dijkstra with a binary heap runs in O((V+E) log V). Once a vertex is settled its distance is final, because all weights are non-negative. The route is rebuilt from the parent links.
+KIND dijkstra
+START 0
+TARGET 7
+ROUND
+V A 60 220
+V B 180 100
+V C 190 340
+V D 340 110
+V E 350 300
+V F 480 90
+V G 490 270
+V H 630 200
+E 0 1 4 0 u
+E 0 2 2 0 u
+E 1 2 1 0 u
+E 1 3 5 0 u
+E 2 4 10 0 u
+E 3 4 2 0 u
+E 3 5 6 0 u
+E 4 6 3 0 u
+E 5 7 3 0 u
+E 6 7 4 0 u
+ENDROUND
+EXPECT 0 cost 17
+ENDLEVEL
+
+LEVEL 2 2
+TITLE Toll Trap
+CONCEPT Bellman-Ford and negative cycles
+MISSION Some streets pay you back (negative toll). Run edge-relaxation passes: click every street that improves a distance, then press End pass. Round 1 has a negative street but no negative cycle. In round 2 a negative cycle is reachable: the V-th pass still improves something.
+HINT Relax every edge up to V-1 times. If an edge can still be relaxed in pass V, a negative cycle is reachable from the source. Weights stay as they are; only the heat penalty is non-negative.
+EXPLAIN Bellman-Ford repeats V-1 passes over all E streets: O(VE). After V-1 passes every shortest path (at most V-1 streets) is final. A relaxation in pass V proves a negative cycle reachable from the source. A negative cycle that cannot be reached from the source does not matter.
+KIND bellman
+START 0
+TARGET 4
+ROUND
+V A 70 220
+V B 230 90
+V C 260 330
+V D 430 220
+V E 600 220
+E 0 1 4 0 d
+E 0 2 5 0 d
+E 1 2 -3 0 d
+E 2 3 2 0 d
+E 3 4 1 0 d
+E 1 4 9 0 d
+ENDROUND
+ROUND
+V A 70 220
+V B 230 90
+V C 260 330
+V D 430 220
+V E 600 220
+E 0 1 2 0 d
+E 1 2 -4 0 d
+E 2 3 1 0 d
+E 3 1 1 0 d
+E 2 4 5 0 d
+ENDROUND
+EXPECT 0 negcycle 0
+EXPECT 0 dist4 4
+EXPECT 1 negcycle 1
+ENDLEVEL
+
+LEVEL 3 1
+TITLE Build the Tunnel
+CONCEPT Kruskal and Union-Find
+MISSION Dig tunnels that connect every district at the lowest total cost. The streets are shown in order of weight. For the highlighted street choose Accept (it joins two different groups) or Reject (it would close a loop).
+HINT Union-Find tells you whether both ends are already in the same group. Accept only when the groups are different.
+EXPLAIN Kruskal sorts the edges (O(E log E)) and uses Union-Find (almost O(1) per operation) to skip edges that close a cycle. It stops with V-1 edges when the graph is connected; on a disconnected graph the result is a minimum spanning forest.
+KIND kruskal
+START 0
+TARGET 6
+ROUND
+V A 70 220
+V B 200 90
+V C 380 70
+V D 190 350
+V E 370 210
+V F 400 370
+V G 590 260
+E 0 1 7 0 u
+E 0 3 5 0 u
+E 1 2 8 0 u
+E 1 3 9 0 u
+E 1 4 7 0 u
+E 2 4 5 0 u
+E 3 4 15 0 u
+E 3 5 6 0 u
+E 4 5 8 0 u
+E 4 6 9 0 u
+E 5 6 11 0 u
+ENDROUND
+EXPECT 0 weight 39
+ENDLEVEL
+
+LEVEL 3 2
+TITLE Power the District
+CONCEPT Prim's minimum spanning tree
+MISSION Power every district starting from A. The tree you have built is green. Click the CHEAPEST street that leaves the tree (the blue candidate streets).
+HINT Look only at streets with exactly one end inside the tree. Pick the smallest weight among them.
+EXPLAIN Prim grows one tree. With a binary heap of crossing edges it runs in O(E log V). By the cut property the cheapest edge leaving the tree is always part of some minimum spanning tree, so Kruskal and Prim give the same total weight.
+KIND prim
+START 0
+TARGET 6
+ROUND
+V A 70 220
+V B 200 90
+V C 380 70
+V D 190 350
+V E 370 210
+V F 400 370
+V G 590 260
+E 0 1 2 0 u
+E 0 3 3 0 u
+E 1 3 1 0 u
+E 1 2 4 0 u
+E 3 4 6 0 u
+E 2 4 5 0 u
+E 2 5 7 0 u
+E 4 5 3 0 u
+E 4 6 4 0 u
+E 5 6 2 0 u
+ENDROUND
+EXPECT 0 weight 17
+ENDLEVEL
+
+LEVEL 4 1
+TITLE Schedule the Heist
+CONCEPT Topological sort (Kahn's algorithm)
+MISSION Each arrow X -> Y means task X must happen before task Y. Click a task whose remaining in-degree is 0. Round 1 can be scheduled completely. In round 2 the plan is impossible because of a directed cycle: press 'No valid order' when no task is free.
+HINT A task is free when no unfinished task points to it. After you schedule a task, every task it points to needs one fewer.
+EXPLAIN Kahn's algorithm repeatedly removes a vertex of in-degree 0: O(V+E). If fewer than V vertices can be removed, the rest lie on or behind a directed cycle, so no topological order exists.
+KIND topo
+START 0
+TARGET 6
+ROUND
+V A 70 110
+V B 70 330
+V C 240 110
+V D 240 260
+V E 420 180
+V F 420 340
+V G 600 230
+E 0 2 1 0 d
+E 0 3 1 0 d
+E 1 3 1 0 d
+E 2 4 1 0 d
+E 3 4 1 0 d
+E 3 5 1 0 d
+E 4 6 1 0 d
+E 5 6 1 0 d
+ENDROUND
+ROUND
+V A 70 220
+V B 220 110
+V C 380 110
+V D 380 310
+V E 560 230
+V F 220 350
+E 0 1 1 0 d
+E 1 2 1 0 d
+E 2 3 1 0 d
+E 3 1 1 0 d
+E 3 4 1 0 d
+E 0 5 1 0 d
+ENDROUND
+EXPECT 0 dag 1
+EXPECT 1 dag 0
+ENDLEVEL
+
+LEVEL 4 2
+TITLE Crew Assignment
+CONCEPT Bipartite check with BFS two-colouring
+MISSION Split the crew into two teams so that no two people who dislike each other (a street) are on the same team. Click the vertex at the front of the queue: its neighbours join the other team. If two neighbours end up on the same team, click the street that proves it, then answer.
+HINT Colour the start A. Every neighbour gets the opposite colour. A street between two vertices of the same colour means an odd cycle.
+EXPLAIN BFS two-colouring runs in O(V+E). A graph is bipartite exactly when it has no odd cycle; the first street joining two vertices of the same colour is the evidence.
+KIND bipartite
+START 0
+TARGET 5
+ROUND
+V A 80 120
+V B 260 80
+V C 420 160
+V D 240 270
+V E 560 100
+V F 600 300
+E 0 1 1 0 u
+E 1 2 1 0 u
+E 2 3 1 0 u
+E 3 0 1 0 u
+E 2 4 1 0 u
+E 4 5 1 0 u
+ENDROUND
+ROUND
+V A 300 60
+V B 480 170
+V C 420 350
+V D 180 350
+V E 120 170
+V F 300 200
+E 0 1 1 0 u
+E 1 2 1 0 u
+E 2 3 1 0 u
+E 3 4 1 0 u
+E 4 0 1 0 u
+E 0 5 1 0 u
+ENDROUND
+EXPECT 0 bipartite 1
+EXPECT 1 bipartite 0
+ENDLEVEL
+
+LEVEL 5 1
+TITLE Find the Weak Point
+CONCEPT Articulation points and bridges (DFS low-link)
+MISSION First run DFS from A and watch the discovery time and low-link value of every district. Then mark every weak point: each district (articulation point) and each street (bridge) whose removal splits the map into more pieces.
+HINT A street (u,v) is a bridge when low[v] > disc[u]. A non-root vertex u is an articulation point when some child v has low[v] >= disc[u]. The DFS root is one when it has two or more children.
+EXPLAIN One DFS computes discovery and low-link values in O(V+E). Low-link is the earliest discovery time reachable from a subtree using at most one back edge. Each answer was also checked by removing the vertex or street and counting the pieces again.
+KIND cuts
+START 0
+TARGET 7
+ROUND
+V A 60 180
+V B 180 80
+V C 190 280
+V D 340 230
+V E 460 100
+V F 470 340
+V G 590 230
+V H 640 370
+E 0 1 1 0 u
+E 1 2 1 0 u
+E 2 0 1 0 u
+E 2 3 1 0 u
+E 3 4 1 0 u
+E 4 5 1 0 u
+E 5 3 1 0 u
+E 5 6 1 0 u
+E 6 7 1 0 u
+ENDROUND
+EXPECT 0 bridges 3
+EXPECT 0 cutvertices 4
+ENDLEVEL
+
+LEVEL 5 2
+TITLE Escape Capacity
+CONCEPT Edmonds-Karp maximum flow and min-cut
+MISSION Send as many escape cars as possible from A (Vault District) to F (Airfield). Every street shows flow/capacity. Build an augmenting path one district at a time along a SHORTEST residual path (the tag d= counts the streets still needed to reach F). When no path is left, press 'No path left'.
+HINT Residual room = capacity - flow. A street that already carries flow can also be used backwards to cancel flow. Always move to a district whose d is one smaller than the current one.
+EXPLAIN Edmonds-Karp finds augmenting paths with BFS, so it needs at most O(VE) augmentations and runs in O(VE^2). When no augmenting path exists, the vertices still reachable from A form the minimum cut, and its capacity equals the maximum flow.
+KIND flow
+START 0
+TARGET 5
+ROUND
+V A 60 220
+V B 220 90
+V C 220 350
+V D 400 90
+V E 400 350
+V F 600 220
+E 0 1 1 16 d
+E 0 2 1 13 d
+E 1 3 1 12 d
+E 2 1 1 4 d
+E 2 4 1 14 d
+E 3 2 1 9 d
+E 3 5 1 20 d
+E 4 3 1 7 d
+E 4 5 1 4 d
+ENDROUND
+EXPECT 0 flow 23
+ENDLEVEL

@@ -1,0 +1,369 @@
+==== Mission 1.1  Map the City  (Adjacency list, adjacency matrix and edge list)
+Parameters: start=A, mode=questions
+Reference outcomes (from the levels file): [round 1] q0=2 [round 1] q1=2 [round 1] q2=0 [round 1] q3=8
+Input graph: 6 vertices, 8 edges
+  A -> B  w=3
+  A -> C  w=5
+  B -> D  w=2
+  C -> E  w=4
+  D -> F  w=6
+  E -> F  w=1
+  B -> C  w=1
+  D -> E  w=2
+Execution record (7 lines):
+  Mission 1.1 - Map the City started.
+  Move 1: answer '2'. Correct: How many districts can you reach in ONE move from B?
+  Move 2: answer '2'. Correct: How many streets lead INTO F?
+  Move 3: answer '0'. Correct: In the adjacency matrix, what is the entry in row C, column B?
+  Move 4: answer '8'. Correct: How many lines does the edge list have?  All answers match the graph.
+  Stage finished and validated: Graph representations.
+  Mission complete: 3 star(s), heat 0/4, mistakes 0.
+Final answer:
+Graph representations: 1) How many districts can you reach in ONE move from B? = 2   2) How many streets lead INTO F? = 2   3) In the adjacency matrix, what is the entry in row C, column B? = 0   4) How many lines does the edge list have? = 8
+
+Verification: PASSED (independent check)
+Score: 4 moves, 0 mistakes, heat 0/4, 3 stars
+
+==== Mission 1.2  Scout the Districts  (BFS, DFS, connected components, cycle detection)
+Parameters: start=A, mode=traversal
+Reference outcomes (from the levels file): [round 1] q0=3 [round 1] q1=1
+Input graph: 9 vertices, 7 edges
+  A - B  w=1
+  A - C  w=1
+  B - D  w=1
+  C - D  w=1
+  D - E  w=1
+  F - G  w=1
+  G - H  w=1
+Execution record (20 lines):
+  Mission 1.2 - Scout the Districts started.
+  Move 1: click district A. Removed A from the queue. Added: B, C.
+  Move 2: click district B. Removed B from the queue. Added: D.
+  Move 3: click district C. Removed C from the queue. No new neighbours.
+  Move 4: click district D. Removed D from the queue. Added: E.
+  Move 5: click district E. Removed E from the queue. No new neighbours. The queue is empty: BFS is complete.
+  Stage finished and validated: Breadth-First Search.
+  Next stage: Depth-First Search.
+  Move 6: click district B. Go from A to B.
+  Move 7: click district D. Go from B to D.
+  Move 8: click district C. Go from D to C. Backtrack from C.
+  Move 9: click district E. Go from D to E. Backtrack from E. Backtrack from D. Backtrack from B. Backtrack from A. New search tree from F.
+  Move 10: click district G. Go from F to G.
+  Move 11: click district H. Go from G to H. Backtrack from H. Backtrack from G. Backtrack from F. New search tree from I. Backtrack from I. The stack is empty: DFS is complete.
+  Stage finished and validated: Depth-First Search.
+  Next stage: Graph representations.
+  Move 12: answer '3'. Correct: How many separate groups of connected districts are there?
+  Move 13: answer 'Yes'. Correct: Is there a cycle (a loop of streets) in this map?  All answers match the graph.
+  Stage finished and validated: Graph representations.
+  Mission complete: 3 star(s), heat 0/4, mistakes 0.
+Final answer:
+Breadth-First Search: BFS order from A: A B C D E 
+Depth-First Search: DFS order from A: A B D C E F G H I 
+Graph representations: 1) How many separate groups of connected districts are there? = 3   2) Is there a cycle (a loop of streets) in this map? = 1
+
+Verification: PASSED (independent check)
+Score: 13 moves, 0 mistakes, heat 0/4, 3 stars
+
+==== Mission 2.1  Fastest Escape  (Dijkstra's shortest path)
+Parameters: start=A, target=H, mode=dijkstra
+Reference outcomes (from the levels file): [round 1] cost=17
+Input graph: 8 vertices, 10 edges
+  A - B  w=4
+  A - C  w=2
+  B - C  w=1
+  B - D  w=5
+  C - E  w=10
+  D - E  w=2
+  D - F  w=6
+  E - G  w=3
+  F - H  w=3
+  G - H  w=4
+Execution record (19 lines):
+  Mission 2.1 - Fastest Escape started.
+  Move 1: click district A. Settled A (distance 0). Relaxed: B=4 C=2.
+  Move 2: click district C. Settled C (distance 2). Relaxed: B=3 E=12.
+  Move 3: click district B. Settled B (distance 3). Relaxed: D=8.
+  Move 4: click district D. Settled D (distance 8). Relaxed: E=10 F=14.
+  Move 5: click district E. Settled E (distance 10). Relaxed: G=13.
+  Move 6: click district G. Settled G (distance 13). Relaxed: H=17.
+  Move 7: click district F. Settled F (distance 14). No distance improved.
+  Move 8: click district H. Settled H (distance 17). No distance improved. Nothing left to settle: Dijkstra is complete.
+  Stage finished and validated: Dijkstra's Shortest Path.
+  Next stage: Escape Route.
+  Move 9: click district C. Travelled to C (cost 2). Total cost 2.
+  Move 10: click district B. Travelled to B (cost 1). Total cost 3.
+  Move 11: click district D. Travelled to D (cost 5). Total cost 8.
+  Move 12: click district E. Travelled to E (cost 2). Total cost 10.
+  Move 13: click district G. Travelled to G (cost 3). Total cost 13.
+  Move 14: click district H. Travelled to H (cost 4). Total cost 17. Escaped!
+  Stage finished and validated: Escape Route.
+  Mission complete: 3 star(s), heat 17/28, mistakes 0.
+Final answer:
+Dijkstra's Shortest Path: Shortest distances from A: A=0 B=3 C=2 D=8 E=10 F=14 G=13 H=17
+Escape Route: Best route cost from A to H: 17
+
+Verification: PASSED (independent check)
+Score: 14 moves, 0 mistakes, heat 17/28, 3 stars
+
+==== Mission 2.2  Toll Trap  (Bellman-Ford and negative cycles)
+Parameters: start=A, mode=bellman
+Reference outcomes (from the levels file): [round 1] negcycle=0 [round 1] dist4=4 [round 2] negcycle=1
+Input graph: 5 vertices, 6 edges
+  A -> B  w=4
+  A -> C  w=5
+  B -> C  w=-3
+  C -> D  w=2
+  D -> E  w=1
+  B -> E  w=9
+Execution record (34 lines):
+  Mission 2.2 - Toll Trap started.
+  Move 1: click street A-B. Relaxed A -> B  w=4: distance of B becomes 4.
+  Move 2: click street A-C. Relaxed A -> C  w=5: distance of C becomes 5.
+  Move 3: click street B-C. Relaxed B -> C  w=-3: distance of C becomes 1.
+  Move 4: click street C-D. Relaxed C -> D  w=2: distance of D becomes 3.
+  Move 5: click street D-E. Relaxed D -> E  w=1: distance of E becomes 4.
+  Move 6: answer 'End pass'. End of pass 1 (5 improvements).
+  Move 7: answer 'End pass'. Pass 2 changed nothing: distances are final, no negative cycle.
+  Stage finished and validated: Bellman-Ford (round 1).
+  Next stage: Bellman-Ford.
+  Move 8: click street A-B. Relaxed A -> B  w=2: distance of B becomes 2.
+  Move 9: click street B-C. Relaxed B -> C  w=-4: distance of C becomes -2.
+  Move 10: click street C-D. Relaxed C -> D  w=1: distance of D becomes -1.
+  Move 11: click street D-B. Relaxed D -> B  w=1: distance of B becomes 0.
+  Move 12: click street C-E. Relaxed C -> E  w=5: distance of E becomes 3.
+  Move 13: answer 'End pass'. End of pass 1 (5 improvements).
+  Move 14: click street B-C. Relaxed B -> C  w=-4: distance of C becomes -4.
+  Move 15: click street C-D. Relaxed C -> D  w=1: distance of D becomes -3.
+  Move 16: click street D-B. Relaxed D -> B  w=1: distance of B becomes -2.
+  Move 17: click street C-E. Relaxed C -> E  w=5: distance of E becomes 1.
+  Move 18: answer 'End pass'. End of pass 2 (4 improvements).
+  Move 19: click street B-C. Relaxed B -> C  w=-4: distance of C becomes -6.
+  Move 20: click street C-D. Relaxed C -> D  w=1: distance of D becomes -5.
+  Move 21: click street D-B. Relaxed D -> B  w=1: distance of B becomes -4.
+  Move 22: click street C-E. Relaxed C -> E  w=5: distance of E becomes -1.
+  Move 23: answer 'End pass'. End of pass 3 (4 improvements).
+  Move 24: click street B-C. Relaxed B -> C  w=-4: distance of C becomes -8.
+  Move 25: click street C-D. Relaxed C -> D  w=1: distance of D becomes -7.
+  Move 26: click street D-B. Relaxed D -> B  w=1: distance of B becomes -6.
+  Move 27: click street C-E. Relaxed C -> E  w=5: distance of E becomes -3.
+  Move 28: answer 'End pass'. End of pass 4 (4 improvements).
+  Move 29: click street B-C. Pass 5 (the V-th pass): B -> C  w=-4 still improves C. A negative cycle is reachable!
+  Stage finished and validated: Bellman-Ford (round 2).
+  Mission complete: 3 star(s), heat 0/4, mistakes 0.
+Final answer:
+Bellman-Ford (round 1): Shortest distances from A: A=0 B=4 C=1 D=3 E=4
+Bellman-Ford (round 2): A negative cycle is reachable from A: shortest paths do not exist.
+
+Verification: PASSED (independent check)
+Score: 29 moves, 0 mistakes, heat 0/4, 3 stars
+
+==== Mission 3.1  Build the Tunnel  (Kruskal and Union-Find)
+Parameters: start=A, mode=kruskal
+Reference outcomes (from the levels file): [round 1] weight=39
+Input graph: 7 vertices, 11 edges
+  A - B  w=7
+  A - D  w=5
+  B - C  w=8
+  B - D  w=9
+  B - E  w=7
+  C - E  w=5
+  D - E  w=15
+  D - F  w=6
+  E - F  w=8
+  E - G  w=9
+  F - G  w=11
+Execution record (12 lines):
+  Mission 3.1 - Build the Tunnel started.
+  Move 1: choose Accept. Accepted A - D  w=5: it joined two groups.
+  Move 2: choose Accept. Accepted C - E  w=5: it joined two groups.
+  Move 3: choose Accept. Accepted D - F  w=6: it joined two groups.
+  Move 4: choose Accept. Accepted A - B  w=7: it joined two groups.
+  Move 5: choose Accept. Accepted B - E  w=7: it joined two groups.
+  Move 6: choose Reject. Rejected B - C  w=8: both ends are already in the same group (a cycle).
+  Move 7: choose Reject. Rejected E - F  w=8: both ends are already in the same group (a cycle).
+  Move 8: choose Reject. Rejected B - D  w=9: both ends are already in the same group (a cycle).
+  Move 9: choose Accept. Accepted E - G  w=9: it joined two groups. All vertices are connected: the tunnel network is complete.
+  Stage finished and validated: Kruskal + Union-Find.
+  Mission complete: 3 star(s), heat 0/4, mistakes 0.
+Final answer:
+Kruskal + Union-Find: Minimum spanning tree, total weight 39: A - D  w=5; C - E  w=5; D - F  w=6; A - B  w=7; B - E  w=7; E - G  w=9; 
+
+Verification: PASSED (independent check)
+Score: 9 moves, 0 mistakes, heat 0/4, 3 stars
+
+==== Mission 3.2  Power the District  (Prim's minimum spanning tree)
+Parameters: start=A, mode=prim
+Reference outcomes (from the levels file): [round 1] weight=17
+Input graph: 7 vertices, 10 edges
+  A - B  w=2
+  A - D  w=3
+  B - D  w=1
+  B - C  w=4
+  D - E  w=6
+  C - E  w=5
+  C - F  w=7
+  E - F  w=3
+  E - G  w=4
+  F - G  w=2
+Execution record (9 lines):
+  Mission 3.2 - Power the District started.
+  Move 1: click street A-B. Added A - B  w=2: B joins the tree. Total 2.
+  Move 2: click street B-D. Added B - D  w=1: D joins the tree. Total 3.
+  Move 3: click street B-C. Added B - C  w=4: C joins the tree. Total 7.
+  Move 4: click street C-E. Added C - E  w=5: E joins the tree. Total 12.
+  Move 5: click street E-F. Added E - F  w=3: F joins the tree. Total 15.
+  Move 6: click street F-G. Added F - G  w=2: G joins the tree. Total 17. No crossing edge is left: the tree is complete.
+  Stage finished and validated: Prim's Algorithm.
+  Mission complete: 3 star(s), heat 0/4, mistakes 0.
+Final answer:
+Prim's Algorithm: Minimum spanning tree from A, total weight 17.
+
+Verification: PASSED (independent check)
+Score: 6 moves, 0 mistakes, heat 0/4, 3 stars
+
+==== Mission 4.1  Schedule the Heist  (Topological sort (Kahn's algorithm))
+Parameters: start=A, mode=topo
+Reference outcomes (from the levels file): [round 1] dag=1 [round 2] dag=0
+Input graph: 7 vertices, 8 edges
+  A -> C  w=1
+  A -> D  w=1
+  B -> D  w=1
+  C -> E  w=1
+  D -> E  w=1
+  D -> F  w=1
+  E -> G  w=1
+  F -> G  w=1
+Execution record (15 lines):
+  Mission 4.1 - Schedule the Heist started.
+  Move 1: click district A. Scheduled A. Every task that waited for it now needs one fewer.
+  Move 2: click district B. Scheduled B. Every task that waited for it now needs one fewer.
+  Move 3: click district C. Scheduled C. Every task that waited for it now needs one fewer.
+  Move 4: click district D. Scheduled D. Every task that waited for it now needs one fewer.
+  Move 5: click district E. Scheduled E. Every task that waited for it now needs one fewer.
+  Move 6: click district F. Scheduled F. Every task that waited for it now needs one fewer.
+  Move 7: click district G. Scheduled G. Every task that waited for it now needs one fewer. All tasks are scheduled: this is a valid topological order.
+  Stage finished and validated: Topological sort (Kahn) (round 1).
+  Next stage: Topological sort (Kahn).
+  Move 8: click district A. Scheduled A. Every task that waited for it now needs one fewer.
+  Move 9: click district F. Scheduled F. Every task that waited for it now needs one fewer.
+  Move 10: answer 'No valid order'. Every task that is left still waits for another one: they form a directed cycle.
+  Stage finished and validated: Topological sort (Kahn) (round 2).
+  Mission complete: 3 star(s), heat 0/4, mistakes 0.
+Final answer:
+Topological sort (Kahn) (round 1): A valid order: A B C D E F G
+Topological sort (Kahn) (round 2): No topological order exists: the graph has a directed cycle.
+
+Verification: PASSED (independent check)
+Score: 10 moves, 0 mistakes, heat 0/4, 3 stars
+
+==== Mission 4.2  Crew Assignment  (Bipartite check with BFS two-colouring)
+Parameters: start=A, mode=bipartite
+Reference outcomes (from the levels file): [round 1] bipartite=1 [round 2] bipartite=0
+Input graph: 6 vertices, 6 edges
+  A - B  w=1
+  B - C  w=1
+  C - D  w=1
+  D - A  w=1
+  C - E  w=1
+  E - F  w=1
+Execution record (19 lines):
+  Mission 4.2 - Crew Assignment started.
+  Move 1: click district A. Processed A: its neighbours are in the other group.
+  Move 2: click district B. Processed B: its neighbours are in the other group.
+  Move 3: click district D. Processed D: its neighbours are in the other group.
+  Move 4: click district C. Processed C: its neighbours are in the other group.
+  Move 5: click district E. Processed E: its neighbours are in the other group.
+  Move 6: click district F. Processed F: its neighbours are in the other group. The queue is empty and no conflict was found.
+  Move 7: answer 'Bipartite'. Processed F: its neighbours are in the other group. The queue is empty and no conflict was found.
+  Stage finished and validated: Bipartite check (BFS two-colouring) (round 1).
+  Next stage: Bipartite check (BFS two-colouring).
+  Move 8: click district A. Processed A: its neighbours are in the other group.
+  Move 9: click district B. Processed B: its neighbours are in the other group.
+  Move 10: click district E. Processed E: its neighbours are in the other group.
+  Move 11: click district F. Processed F: its neighbours are in the other group.
+  Move 12: click district C. C and D are neighbours but both are in group A.
+  Move 13: click street C-D. That street closes an odd cycle, so two groups are impossible.
+  Move 14: answer 'Not bipartite'. That street closes an odd cycle, so two groups are impossible.
+  Stage finished and validated: Bipartite check (BFS two-colouring) (round 2).
+  Mission complete: 3 star(s), heat 0/4, mistakes 0.
+Final answer:
+Bipartite check (BFS two-colouring) (round 1): Group A: A C F   Group B: B D E
+Bipartite check (BFS two-colouring) (round 2): Not bipartite: C - D  w=1 joins two vertices of the same group (odd cycle).
+
+Verification: PASSED (independent check)
+Score: 14 moves, 0 mistakes, heat 0/4, 3 stars
+
+==== Mission 5.1  Find the Weak Point  (Articulation points and bridges (DFS low-link))
+Parameters: start=A, mode=cuts
+Reference outcomes (from the levels file): [round 1] bridges=3 [round 1] cutvertices=4
+Input graph: 8 vertices, 9 edges
+  A - B  w=1
+  B - C  w=1
+  C - A  w=1
+  C - D  w=1
+  D - E  w=1
+  E - F  w=1
+  F - D  w=1
+  F - G  w=1
+  G - H  w=1
+Execution record (19 lines):
+  Mission 5.1 - Find the Weak Point started.
+  Move 1: click district B. Go from A to B.
+  Move 2: click district C. Go from B to C.
+  Move 3: click district D. Go from C to D.
+  Move 4: click district E. Go from D to E.
+  Move 5: click district F. Go from E to F.
+  Move 6: click district G. Go from F to G.
+  Move 7: click district H. Go from G to H. Backtrack from H. Backtrack from G. Backtrack from F. Backtrack from E. Backtrack from D. Backtrack from C. Backtrack from B. Backtrack from A. The stack is empty: DFS is complete.
+  Stage finished and validated: Depth-First Search.
+  Next stage: Articulation points and bridges.
+  Move 8: click district C. Removing C leaves 2 pieces (the map had 1): an articulation point.
+  Move 9: click district D. Removing D leaves 2 pieces (the map had 1): an articulation point.
+  Move 10: click district F. Removing F leaves 2 pieces (the map had 1): an articulation point.
+  Move 11: click district G. Removing G leaves 2 pieces (the map had 1): an articulation point.
+  Move 12: click street C-D. Removing C - D  w=1 leaves 2 pieces (the map had 1): a bridge.
+  Move 13: click street F-G. Removing F - G  w=1 leaves 2 pieces (the map had 1): a bridge.
+  Move 14: click street G-H. Removing G - H  w=1 leaves 2 pieces (the map had 1): a bridge. All weak points found.
+  Stage finished and validated: Articulation points and bridges.
+  Mission complete: 3 star(s), heat 0/4, mistakes 0.
+Final answer:
+Depth-First Search: DFS order from A: A B C D E F G H 
+Articulation points and bridges: Articulation points: C D F G.   Bridges: C-D F-G G-H.
+
+Verification: PASSED (independent check)
+Score: 14 moves, 0 mistakes, heat 0/4, 3 stars
+
+==== Mission 5.2  Escape Capacity  (Edmonds-Karp maximum flow and min-cut)
+Parameters: start=A, target=F, mode=flow
+Reference outcomes (from the levels file): [round 1] flow=23
+Input graph: 6 vertices, 9 edges
+  A -> B  w=1
+  A -> C  w=1
+  B -> D  w=1
+  C -> B  w=1
+  C -> E  w=1
+  D -> C  w=1
+  D -> F  w=1
+  E -> D  w=1
+  E -> F  w=1
+Execution record (14 lines):
+  Mission 5.2 - Escape Capacity started.
+  Move 1: click district B. Moved A -> B (residual room 16).
+  Move 2: click district D. Moved B -> D (residual room 12).
+  Move 3: click district F. Path A B D F: bottleneck 12 pushed. Total flow = 12.
+  Move 4: click district C. Moved A -> C (residual room 13).
+  Move 5: click district E. Moved C -> E (residual room 14).
+  Move 6: click district F. Path A C E F: bottleneck 4 pushed. Total flow = 16.
+  Move 7: click district C. Moved A -> C (residual room 9).
+  Move 8: click district E. Moved C -> E (residual room 10).
+  Move 9: click district D. Moved E -> D (residual room 7).
+  Move 10: click district F. Path A C E D F: bottleneck 7 pushed. Total flow = 23.
+  Move 11: answer 'No path left'. No augmenting path exists. Max flow = 23 = capacity of the cut between the green side and the rest.
+  Stage finished and validated: Maximum flow (Edmonds-Karp).
+  Mission complete: 3 star(s), heat 0/4, mistakes 0.
+Final answer:
+Maximum flow (Edmonds-Karp): Maximum flow = 23. Minimum cut capacity = 23 (source side: A B C E).
+
+Verification: PASSED (independent check)
+Score: 11 moves, 0 mistakes, heat 0/4, 3 stars
+

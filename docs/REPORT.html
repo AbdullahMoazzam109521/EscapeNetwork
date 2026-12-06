@@ -1,0 +1,207 @@
+<html><head><meta charset=utf-8><style>@page{size:A4;margin:16mm 15mm}body{font-family:'DejaVu Sans',Arial,sans-serif;font-size:9.4pt;line-height:1.36;color:#111}
+h1{font-size:19pt;margin:0 0 2px}h2{font-size:12.5pt;margin:11px 0 4px;border-bottom:1.5px solid #333;padding-bottom:2px}h3{font-size:10pt;margin:7px 0 2px}
+table{border-collapse:collapse;width:100%;font-size:8.4pt;margin:4px 0}td,th{border:1px solid #888;padding:2px 5px;vertical-align:top;text-align:left}th{background:#e8e8ee}
+pre{background:#f3f3f6;border:1px solid #ccc;padding:4px 6px;font-size:7.4pt;line-height:1.26;white-space:pre-wrap;margin:3px 0}
+img{width:49%;border:1px solid #888}.row{display:flex;gap:2%;margin:4px 0}.cap{font-size:8pt;color:#444}p{margin:3px 0}ul{margin:3px 0 3px 16px;padding:0}.pb{page-break-before:always}</style></head><body>
+<h1>Vault Heist: The Escape Network</h1>
+<p><b>Deliverable 2 report</b> · Data Structures · FAST-NUCES Islamabad · Section B · 25I-2060 and 25I-3091</p>
+<h2>1. Overview</h2>
+<p>A ten-mission puzzle campaign (five acts) in which the player carries out ten graph algorithms by hand on fixed city maps: districts are vertices, streets are edges. The program does not show a stored answer. Every click is passed to a step-by-step version of the real algorithm, which accepts it only if it is a legal next move, updates its own state (queue, stack, distances, groups, in-degrees, flow) and shows that state on screen. A wrong move is refused, adds heat and explains what the algorithm expects.</p>
+<h2>2. Architecture</h2>
+<table><tr><th>Layer</th><th>Files</th><th>Role</th></tr>
+<tr><td>common</td><td>IntArray, IntQueue, IntStack, SeededRandom</td><td>Own containers (no STL containers, no templates)</td></tr>
+<tr><td>graph</td><td>Graph, GraphAlgorithms, MinHeap, UnionFind, Validator</td><td>Representation and the ten algorithms in their normal "run to the end" form (Dijkstra and Prim use the binary heap); independent validators</td></tr>
+<tr><td>graph (runners)</td><td>AlgoRunner + Traversal / Path / Tree / Order / Flow / Question runners</td><td>The same algorithms as a state machine driven one move at a time: <i>canonical</i> move (what the algorithm does next), <i>isLegal</i>, apply, <i>verify</i>, plus the state shown in the panel</td></tr>
+<tr><td>game</td><td>LevelData, LevelManager, ScoreManager, MissionSession, SaveManager</td><td>Loads and validates the ten graphs from <code>levels/escape_levels.txt</code>; stages and rounds; heat, mistakes, stars; hints; restart; execution log; progress file</td></tr>
+<tr><td>gui</td><td>App, AppMenu, AppLevel, Renderer, StatePanel, AnimationController, Theme, Ui, Assets, Sounds</td><td>The only layer that uses SFML: screens, graph canvas, state panel, flash and shake feedback, sound</td></tr></table>
+<p>Dependencies point one way: gui → game → graph → common. The graph and game layers know nothing about SFML, so they are tested without a window. A <code>MissionSession</code> owns a list of stages, each with one runner. When a stage ends, the session calls the runner's <code>verify</code>, which uses the independent <code>Validator</code> rather than the runner's own bookkeeping.</p>
+<h2>3. Graph representation</h2>
+<p><code>Graph</code> stores vertices (id, label, fixed x/y) and edges (id, from, to, weight, capacity, directed). Adjacency lists hold edge ids; an undirected edge appears in both end points' lists, a directed edge only in its tail's list. Lists are sorted by (other end, edge id), so every algorithm is repeatable. The adjacency matrix and the edge list are produced from the same data (mission 1.1 asks questions about all three forms). Arrays have fixed maximum sizes (12 vertices, 24 edges), enough for the ten missions and free of STL containers. Space: O(V + E) for lists, O(V²) for the matrix.</p>
+<h2>4. Algorithms, approach and complexity</h2>
+<p>V = vertices, E = edges, adjacency-list representation; the priority queue is a binary min-heap.</p>
+<table><tr><th>Mission</th><th>Algorithm</th><th>Approach in the game</th><th>Time</th><th>Precondition</th></tr>
+<tr><td>1.1</td><td>List / matrix / edge list</td><td>Four questions answered from the three forms</td><td>list O(V+E), matrix O(V²)</td><td>–</td></tr>
+<tr><td>1.2</td><td>BFS, DFS, components, cycle</td><td>Player dequeues / follows the stack; then counts components and decides if a cycle exists</td><td>O(V + E)</td><td>BFS gives fewest edges only when unweighted</td></tr>
+<tr><td>2.1</td><td>Dijkstra</td><td>Settle the nearest unsettled district, relax its streets, then drive the best route (heat = travel cost)</td><td>O((V+E) log V) with the heap</td><td>Rejects negative weights</td></tr>
+<tr><td>2.2</td><td>Bellman-Ford</td><td>Relax edges in passes; a V-th pass that still improves means a negative cycle. Round 1 has none, round 2 has a reachable one</td><td>O(V·E)</td><td>Only cycles reachable from the source count</td></tr>
+<tr><td>3.1</td><td>Kruskal + Union-Find</td><td>Edges in nondecreasing order; accept or reject using Union-Find</td><td>O(E log E)</td><td>Disconnected graph gives a forest</td></tr>
+<tr><td>3.2</td><td>Prim</td><td>Cheapest street leaving the tree</td><td>O(E log V) with the heap</td><td>Disconnected graph gives a forest</td></tr>
+<tr><td>4.1</td><td>Kahn topological sort</td><td>Pick any vertex of in-degree 0; round 2 has a directed cycle, the sort stops early</td><td>O(V + E)</td><td>DAG only; a cycle is reported</td></tr>
+<tr><td>4.2</td><td>Bipartite (BFS colouring)</td><td>Colour layer by layer; an odd cycle gives a same-colour edge</td><td>O(V + E)</td><td>Undirected</td></tr>
+<tr><td>5.1</td><td>Bridges, articulation points</td><td>DFS discovery and low-link values, then select every cut vertex and bridge</td><td>O(V + E)</td><td>Undirected; root rule (two children)</td></tr>
+<tr><td>5.2</td><td>Edmonds-Karp</td><td>BFS shortest augmenting path in the residual graph (with reverse edges), then the min cut</td><td>O(V·E²)</td><td>Integer capacities</td></tr></table>
+<h2>5. Interface, heat and stars</h2>
+<p>Screens: main menu, campaign map (5 acts, 10 entries, cleared status and stars), level screen (mission text, graph canvas, heat bar and mistake counter, Run / Step / Restart / Hint, algorithm state panel, prompt, legend), result screen (success or failure, stars, reference answer, short explanation) and instructions. Every visual state has a second cue besides colour: current = gold with a double ring; frontier = blue with a dotted ring or dashed line; visited = teal with a dot; accepted = green with a check mark; rejected = red with a cross; the two groups of a bipartite graph are a circle and a square.</p>
+<p><b>Heat</b> is a budget. Route missions: every street driven adds its travel cost, capacity = ⌈1.5 × optimal⌉ + 2. Selection missions: every mistake adds a fixed penalty of 1 (so negative weights never make heat negative), budget 4. Heat above the budget fails the mission. <b>Stars</b>: route missions 3 = optimal and no mistake, 2 = within 1.25 × optimal and at most one mistake, else 1; selection missions 3 / 2 / 1 for 0 / 1–2 / more mistakes; Step or Run caps the result at 1 star.</p>
+<div class="row"><img src="img/map.png"><img src="img/level_3_2.png"></div>
+<p class="cap">Left: campaign map. Right: mission 2.2, Bellman-Ford; the state panel shows the pass number and the distance table.</p>
+<div class="row"><img src="img/level_4_5.png"><img src="img/level_9_6.png"></div>
+<p class="cap">Left: Kruskal in progress (accepted = green with a check mark, rejected = red, dashed). Right: Edmonds-Karp with the residual state panel and BFS levels d= under the districts.</p>
+<h2 class="pb">6. Testing</h2>
+<p>Each algorithm was tested before it was connected to the interface, using small hand-worked graphs with known answers (<code>tests/EscapeTests.cpp</code>: <b>202 checks, all passing</b>; full output in <code>docs/TEST_OUTPUT.txt</code>, inputs with expected and actual results in <code>docs/TEST_REPORT.md</code>).</p>
+<table><tr><th>Algorithm</th><th>Cases (as required by the brief)</th></tr>
+<tr><td>BFS / DFS, components, cycles</td><td>connected, disconnected, single vertex; several components; tree; graph with a cycle</td></tr>
+<tr><td>Dijkstra</td><td>several candidate paths, unreachable vertex, zero-weight edge, negative weight rejected; equals a Floyd-Warshall oracle</td></tr>
+<tr><td>Bellman-Ford</td><td>negative edge without cycle; reachable negative cycle; unreachable negative cycle (ignored)</td></tr>
+<tr><td>Kruskal / Prim</td><td>connected graph, equal weights; V − 1 edges, connected, acyclic; both totals equal</td></tr>
+<tr><td>Kahn / bipartite</td><td>DAG with several orders; directed cycle; tree or even cycle; odd cycle</td></tr>
+<tr><td>Bridges / articulation</td><td>path, simple cycle, no cut vertex; confirmed by removing the edge or vertex and recounting components</td></tr>
+<tr><td>Edmonds-Karp</td><td>several augmenting paths; capacity and conservation hold; flow = min-cut capacity</td></tr></table>
+<p><b>Validation checks (brief section 7.1)</b> are implemented in <code>Validator</code> and are used by the tests and by the game itself when a stage ends: traversal parents are real edges; a route sums to the reported distance; an MST has V − 1 edges, is connected and acyclic; every edge respects the topological order; no bipartite edge joins equal colours; flow obeys capacity and conservation and equals the min cut. In addition, 200 random small graphs per algorithm compare the algorithm with an oracle (Floyd-Warshall, brute-force cut, brute-force MST). Game-level tests check that a perfect player gets 3 stars on all ten missions, that Run and Step give at most 1 star, that wrong moves are refused without changing state, and that heat, hints, restart and saved progress behave as specified.</p>
+<h2>7. Algorithm execution evidence</h2>
+<p>The program records every move and the state change it caused (<code>EscapeNetworkEvidence</code>; full text in <code>docs/EXECUTION_EVIDENCE.txt</code>). Each record has the four required parts: <b>(1)</b> input graph and parameters, <b>(2)</b> intermediate states, <b>(3)</b> final output, <b>(4)</b> independent verification. The values change move by move (queues, distances, groups), showing the algorithm is running rather than displaying a stored answer, and the final answers are checked by <code>Validator</code>, not by the runner that produced them.</p>
+<h3>7.1 Dijkstra, mission 2.1 (input: 8 vertices, 10 edges, source A, target H)</h3>
+<pre>Mission 2.1  Fastest Escape  (Dijkstra&#x27;s shortest path)
+  Move 1: click district A. Settled A (distance 0). Relaxed: B=4 C=2.
+  Move 2: click district C. Settled C (distance 2). Relaxed: B=3 E=12.
+  Move 3: click district B. Settled B (distance 3). Relaxed: D=8.
+  Move 4: click district D. Settled D (distance 8). Relaxed: E=10 F=14.
+  Move 5: click district E. Settled E (distance 10). Relaxed: G=13.
+  Move 6: click district G. Settled G (distance 13). Relaxed: H=17.
+  Move 7: click district F. Settled F (distance 14). No distance improved.
+  Move 8: click district H. Settled H (distance 17). No distance improved. Nothing left to settle: Dijkstra is complete.
+  Stage finished and validated: Dijkstra&#x27;s Shortest Path.
+Final answer:
+Dijkstra&#x27;s Shortest Path: Shortest distances from A: A=0 B=3 C=2 D=8 E=10 F=14 G=13 H=17
+Escape Route: Best route cost from A to H: 17
+Verification: PASSED (independent check)
+Score: 14 moves, 0 mistakes, heat 17/28, 3 stars</pre>
+<h3>7.2 Bellman-Ford, mission 2.2 (5 vertices, 6 directed edges; round 2 has the cycle B → C → D → B of weight −2)</h3>
+<pre>  Move 1: click street A-B. Relaxed A -&gt; B  w=4: distance of B becomes 4.
+  Move 2: click street A-C. Relaxed A -&gt; C  w=5: distance of C becomes 5.
+  Move 3: click street B-C. Relaxed B -&gt; C  w=-3: distance of C becomes 1.
+  Move 6: answer &#x27;End pass&#x27;. End of pass 1 (5 improvements).
+  Move 7: answer &#x27;End pass&#x27;. Pass 2 changed nothing: distances are final, no negative cycle.
+  Stage finished and validated: Bellman-Ford (round 1).
+  Move 9: click street B-C. Relaxed B -&gt; C  w=-4: distance of C becomes -2.
+  Move 13: answer &#x27;End pass&#x27;. End of pass 1 (5 improvements).
+  Move 14: click street B-C. Relaxed B -&gt; C  w=-4: distance of C becomes -4.
+  Move 19: click street B-C. Relaxed B -&gt; C  w=-4: distance of C becomes -6.
+  Move 23: answer &#x27;End pass&#x27;. End of pass 3 (4 improvements).
+  Move 28: answer &#x27;End pass&#x27;. End of pass 4 (4 improvements).
+  Move 29: click street B-C. Pass 5 (the V-th pass): B -&gt; C  w=-4 still improves C. A negative cycle is reachable!
+  Stage finished and validated: Bellman-Ford (round 2).
+Final answer:
+Bellman-Ford (round 1): Shortest distances from A: A=0 B=4 C=1 D=3 E=4
+Bellman-Ford (round 2): A negative cycle is reachable from A: shortest paths do not exist.
+Verification: PASSED (independent check)</pre>
+<h3>7.3 Kruskal, mission 3.1 (7 vertices, 11 edges)</h3>
+<pre>Mission 3.1  Build the Tunnel  (Kruskal and Union-Find)
+  Move 1: choose Accept. Accepted A - D  w=5: it joined two groups.
+  Move 2: choose Accept. Accepted C - E  w=5: it joined two groups.
+  Move 3: choose Accept. Accepted D - F  w=6: it joined two groups.
+  Move 4: choose Accept. Accepted A - B  w=7: it joined two groups.
+  Move 5: choose Accept. Accepted B - E  w=7: it joined two groups.
+  Move 6: choose Reject. Rejected B - C  w=8: both ends are already in the same group (a cycle).
+  Move 7: choose Reject. Rejected E - F  w=8: both ends are already in the same group (a cycle).
+  Move 8: choose Reject. Rejected B - D  w=9: both ends are already in the same group (a cycle).
+  Move 9: choose Accept. Accepted E - G  w=9: it joined two groups. All vertices are connected: the tunnel network is complete.
+  Stage finished and validated: Kruskal + Union-Find.
+Final answer:
+Kruskal + Union-Find: Minimum spanning tree, total weight 39: A - D  w=5; C - E  w=5; D - F  w=6; A - B  w=7; B - E  w=7; E - G  w=9; 
+Verification: PASSED (independent check)</pre>
+<h3>7.4 Other algorithms (shortened; complete records in the evidence file)</h3>
+<pre>  Move 1: click district A. Removed A from the queue. Added: B, C.
+  Move 2: click district B. Removed B from the queue. Added: D.
+  Stage finished and validated: Breadth-First Search.
+  Next stage: Depth-First Search.
+  Move 6: click district B. Go from A to B.
+  Move 7: click district D. Go from B to D.
+  Stage finished and validated: Depth-First Search.
+  Next stage: Graph representations.
+  Move 13: answer &#x27;Yes&#x27;. Correct: Is there a cycle (a loop of streets) in this map?  All answers match the graph.
+  Stage finished and validated: Graph representations.
+Final answer:
+Breadth-First Search: BFS order from A: A B C D E 
+Depth-First Search: DFS order from A: A B D C E F G H I 
+Graph representations: 1) How many separate groups of connected districts are there? = 3   2) Is there a cycle (a loop of streets) in this map? = 1
+Verification: PASSED (independent check)
+...
+Mission 3.2  Power the District  (Prim&#x27;s minimum spanning tree)
+  Move 1: click street A-B. Added A - B  w=2: B joins the tree. Total 2.
+  Move 2: click street B-D. Added B - D  w=1: D joins the tree. Total 3.
+  Move 3: click street B-C. Added B - C  w=4: C joins the tree. Total 7.
+  Move 4: click street C-E. Added C - E  w=5: E joins the tree. Total 12.
+  Move 5: click street E-F. Added E - F  w=3: F joins the tree. Total 15.
+  Move 6: click street F-G. Added F - G  w=2: G joins the tree. Total 17. No crossing edge is left: the tree is complete.
+  Stage finished and validated: Prim&#x27;s Algorithm.
+Final answer:
+Prim&#x27;s Algorithm: Minimum spanning tree from A, total weight 17.
+Verification: PASSED (independent check)
+...
+Mission 4.1  Schedule the Heist  (Topological sort (Kahn&#x27;s algorithm))
+  Move 1: click district A. Scheduled A. Every task that waited for it now needs one fewer.
+  Move 2: click district B. Scheduled B. Every task that waited for it now needs one fewer.
+  Move 3: click district C. Scheduled C. Every task that waited for it now needs one fewer.
+  Move 4: click district D. Scheduled D. Every task that waited for it now needs one fewer.
+  Move 5: click district E. Scheduled E. Every task that waited for it now needs one fewer.
+  Move 6: click district F. Scheduled F. Every task that waited for it now needs one fewer.
+  Move 7: click district G. Scheduled G. Every task that waited for it now needs one fewer. All tasks are scheduled: this is a valid topological order.
+  Stage finished and validated: Topological sort (Kahn) (round 1).
+  Next stage: Topological sort (Kahn).
+  Move 8: click district A. Scheduled A. Every task that waited for it now needs one fewer.
+  Move 9: click district F. Scheduled F. Every task that waited for it now needs one fewer.
+  Move 10: answer &#x27;No valid order&#x27;. Every task that is left still waits for another one: they form a directed cycle.
+  Stage finished and validated: Topological sort (Kahn) (round 2).
+Final answer:
+Topological sort (Kahn) (round 1): A valid order: A B C D E F G
+Topological sort (Kahn) (round 2): No topological order exists: the graph has a directed cycle.
+Verification: PASSED (independent check)
+...
+Mission 4.2  Crew Assignment  (Bipartite check with BFS two-colouring)
+  Move 1: click district A. Processed A: its neighbours are in the other group.
+  Move 2: click district B. Processed B: its neighbours are in the other group.
+  Move 3: click district D. Processed D: its neighbours are in the other group.
+  Move 4: click district C. Processed C: its neighbours are in the other group.
+  Move 5: click district E. Processed E: its neighbours are in the other group.
+  Move 6: click district F. Processed F: its neighbours are in the other group. The queue is empty and no conflict was found.
+  Move 7: answer &#x27;Bipartite&#x27;. Processed F: its neighbours are in the other group. The queue is empty and no conflict was found.
+  Stage finished and validated: Bipartite check (BFS two-colouring) (round 1).
+  Next stage: Bipartite check (BFS two-colouring).
+  Move 8: click district A. Processed A: its neighbours are in the other group.
+  Move 9: click district B. Processed B: its neighbours are in the other group.
+  Move 10: click district E. Processed E: its neighbours are in the other group.
+  Move 11: click district F. Processed F: its neighbours are in the other group.
+  Move 12: click district C. C and D are neighbours but both are in group A.
+  Move 13: click street C-D. That street closes an odd cycle, so two groups are impossible.
+  Move 14: answer &#x27;Not bipartite&#x27;. That street closes an odd cycle, so two groups are impossible.
+  Stage finished and validated: Bipartite check (BFS two-colouring) (round 2).
+Final answer:
+Bipartite check (BFS two-colouring) (round 1): Group A: A C F   Group B: B D E
+Bipartite check (BFS two-colouring) (round 2): Not bipartite: C - D  w=1 joins two vertices of the same group (odd cycle).
+Verification: PASSED (independent check)
+...
+Mission 5.1  Find the Weak Point  (Articulation points and bridges (DFS low-link))
+  Next stage: Articulation points and bridges.
+  Move 10: click district F. Removing F leaves 2 pieces (the map had 1): an articulation point.
+  Move 11: click district G. Removing G leaves 2 pieces (the map had 1): an articulation point.
+  Move 12: click street C-D. Removing C - D  w=1 leaves 2 pieces (the map had 1): a bridge.
+  Move 13: click street F-G. Removing F - G  w=1 leaves 2 pieces (the map had 1): a bridge.
+  Move 14: click street G-H. Removing G - H  w=1 leaves 2 pieces (the map had 1): a bridge. All weak points found.
+  Stage finished and validated: Articulation points and bridges.
+Final answer:
+Articulation points and bridges: Articulation points: C D F G.   Bridges: C-D F-G G-H.
+Verification: PASSED (independent check)
+...
+  Move 1: click district B. Moved A -&gt; B (residual room 16).
+  Move 2: click district D. Moved B -&gt; D (residual room 12).
+  Move 3: click district F. Path A B D F: bottleneck 12 pushed. Total flow = 12.
+  Move 4: click district C. Moved A -&gt; C (residual room 13).
+  Move 5: click district E. Moved C -&gt; E (residual room 14).
+  Move 6: click district F. Path A C E F: bottleneck 4 pushed. Total flow = 16.
+  Move 7: click district C. Moved A -&gt; C (residual room 9).
+  Move 8: click district E. Moved C -&gt; E (residual room 10).
+  Move 9: click district D. Moved E -&gt; D (residual room 7).
+  Move 10: click district F. Path A C E D F: bottleneck 7 pushed. Total flow = 23.
+  Move 11: answer &#x27;No path left&#x27;. No augmenting path exists. Max flow = 23 = capacity of the cut between the green side and the rest.
+  Stage finished and validated: Maximum flow (Edmonds-Karp).
+Final answer:
+Maximum flow (Edmonds-Karp): Maximum flow = 23. Minimum cut capacity = 23 (source side: A B C E).
+Verification: PASSED (independent check)</pre>
+<h2>8. Limitations</h2>
+<ul><li>The ten graphs are predefined with fixed coordinates; no editor, zoom, pan or random level generation.</li>
+<li>Graphs are small (5 to 9 districts) so every state fits on screen; the fixed-size arrays (12 vertices, 24 edges) would need to grow for larger graphs.</li>
+<li>The interactive runners find the next Dijkstra and Prim choice by scanning; the heap versions are in the algorithm layer and tested against the oracles.</li>
+<li>Bridge and articulation rules are for undirected graphs; topological sort only for DAGs (a cycle is reported); capacities are integers.</li>
+<li>Sound needs an audio device; without one the game still runs silently. The interface was checked on a 1280 × 720 window only.</li></ul>
+</body></html>

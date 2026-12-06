@@ -1,0 +1,267 @@
+Vault Heist: The Escape Network - test report
+
+--- Containers: IntArray, IntQueue, IntStack, MinHeap, UnionFind ---
+PASS: IntArray grows past its start capacity
+PASS: IntArray copy is independent
+PASS: MinHeap pops keys in nondecreasing order
+PASS: MinHeap pop on empty heap is refused
+PASS: UnionFind starts with one set per vertex
+PASS: UnionFind joins different sets
+PASS: UnionFind refuses to join a set with itself
+PASS: UnionFind sameSet
+PASS: UnionFind counts sets
+
+--- Graph model: adjacency list, matrix, edge list ---
+PASS: counts
+PASS: out-degree and in-degree of a directed graph
+PASS: matrix is not symmetric for a directed street
+PASS: matrix is symmetric for an undirected street
+PASS: an undirected street is listed at both ends, a directed one at its tail
+PASS: edgeBetween respects direction
+PASS: a copied graph is independent
+PASS: a self loop is refused
+PASS: an edge to a missing vertex is refused
+
+--- BFS and DFS ---
+PASS: BFS order on a connected graph
+PASS: BFS layers count streets from the start
+PASS: BFS: each vertex once, parent links are real streets
+PASS: BFS layers are shortest street counts
+PASS: DFS order on a connected graph
+PASS: DFS: each vertex once, parent links are real streets
+PASS: DFS tree has no cross streets
+PASS: BFS on a disconnected graph reaches only its own component
+PASS: disconnected BFS is a valid traversal
+PASS: DFS on a disconnected graph reaches only its own component
+PASS: BFS on a single vertex
+PASS: DFS on a single vertex
+PASS: BFS follows the direction of one-way streets
+
+--- Connected components and cycle detection ---
+PASS: three components
+PASS: component labels group the right vertices
+PASS: a forest has no cycle
+PASS: a tree is one component
+PASS: a tree has no cycle
+PASS: a triangle is a cycle
+PASS: the isolated vertex is its own component
+PASS: a single vertex
+
+--- Dijkstra ---
+PASS: Dijkstra accepts non-negative weights
+PASS: shortest distances with several candidate paths
+PASS: a zero-weight edge adds nothing
+PASS: an unreachable vertex stays at infinity
+PASS: reconstructed routes are valid and match the distances
+PASS: Dijkstra equals the Floyd-Warshall oracle
+PASS: Dijkstra rejects a negative weight
+
+--- Bellman-Ford ---
+PASS: negative edge, no negative cycle: OK
+PASS: the negative edge gives a shorter route
+PASS: distances pass the independent check
+PASS: a negative cycle reachable from the source is detected
+PASS: the cycle report agrees with the oracle
+PASS: a negative cycle that is NOT reachable is ignored
+PASS: unreachable vertices stay at infinity
+PASS: unreachable-cycle graph passes the check
+
+--- Kruskal + Union-Find and Prim ---
+PASS: Kruskal uses V-1 edges
+PASS: Kruskal and Prim both give weight 16
+PASS: Kruskal result is connected and acyclic
+PASS: Prim result is connected and acyclic
+PASS: brute force over all edge subsets agrees
+PASS: equal weights: any tree has weight V-1
+PASS: equal-weight results are valid trees
+PASS: a disconnected graph gives a minimum spanning forest
+PASS: Prim grows only the start component
+
+--- Topological sort and bipartite check ---
+PASS: a DAG has an order
+PASS: for every edge u -> v, u comes before v
+PASS: a second valid order is accepted (several exist)
+PASS: an order that breaks an edge is rejected
+PASS: a directed cycle has no order
+PASS: Kahn outputs fewer than V vertices on a cycle
+PASS: a tree is bipartite
+PASS: no street joins two vertices of the same colour
+PASS: an even cycle is bipartite
+PASS: an odd cycle is not bipartite and a conflict street is reported
+PASS: the brute-force oracle agrees
+
+--- Bridges and articulation points ---
+PASS: path graph: the two middle vertices are articulation points
+PASS: path graph: every street is a bridge
+PASS: remove-and-recount confirms the path graph
+PASS: a simple cycle has no articulation point and no bridge
+PASS: remove-and-recount confirms the cycle
+PASS: triangle with a tail: only the junction is an articulation point
+PASS: triangle with a tail: only the tail street is a bridge
+PASS: remove-and-recount confirms the tail graph
+PASS: a wrong candidate is rejected
+PASS: the root of a DFS tree with several children is a cut vertex
+
+--- Maximum flow (Edmonds-Karp) ---
+PASS: network with several augmenting paths: max flow 23
+PASS: capacity limits and flow conservation hold, flow equals a cut
+PASS: brute force over all cuts: min cut 23 = max flow
+PASS: the narrowest street limits the flow
+PASS: no path to the sink: flow 0
+PASS: diamond with a cross street: max flow 2
+
+--- Randomised cross-checks (200 small graphs per algorithm) ---
+PASS: Dijkstra equals Floyd-Warshall on 200 random graphs
+PASS: Bellman-Ford (negative edges) equals the oracle, cycles agree, on 200 graphs
+PASS: Kruskal = Prim = brute force on 200 graphs; trees are valid
+PASS: bipartite and bridges/articulation points agree with the oracles on 200 graphs
+PASS: Kahn and Edmonds-Karp agree with the oracles (max flow = brute-force min cut) on 200 graphs
+
+--- Step-by-step runners: the player decides, the runner checks ---
+PASS: BFS: choosing a vertex that is not at the front is refused
+PASS: a refused move changes nothing
+PASS: BFS: the front of the queue is accepted
+PASS: BFS: Run finishes and the result passes validation
+PASS: BFS runner and textbook BFS give the same order
+PASS: Restart restores the initial state
+PASS: DFS: Run finishes and passes validation
+PASS: DFS visits every reachable vertex
+PASS: Dijkstra: a vertex that is not the smallest tentative distance is refused
+PASS: Dijkstra: Run finishes and passes validation
+PASS: Dijkstra runner and textbook Dijkstra give the same distances
+PASS: the shortest path is reconstructed from parent links
+PASS: Bellman-Ford runner: negative edge, no cycle
+PASS: negative weights are kept: distance 3
+PASS: Bellman-Ford runner: reachable negative cycle detected in pass V
+PASS: Kruskal: rejecting an edge that joins two groups is refused
+PASS: Kruskal: accepting the cheapest edge
+PASS: Kruskal runner: weight 16 and a valid tree
+PASS: Prim: an edge that is not the cheapest crossing edge is refused
+PASS: Prim runner: weight 16 and a valid tree
+PASS: Kahn: a vertex with in-degree > 0 is refused
+PASS: Kahn: 'No valid order' on a DAG is refused
+PASS: Kahn runner: a DAG gets a valid order
+PASS: Kahn runner: a directed cycle is reported
+PASS: Bipartite runner: even cycle gets two groups
+PASS: neighbours are in different groups
+PASS: Bipartite runner: odd cycle gives a conflict street
+PASS: Flow: jumping to the sink without a path is refused
+PASS: Flow: 'No path left' while a path exists is refused
+PASS: Flow runner: Run finishes and passes validation
+PASS: Flow runner: max flow 23 equals the cut capacity
+PASS: Weak points: a vertex that does not split the map is refused
+PASS: Weak points: a street inside a loop is refused
+PASS: Weak points: all articulation points and bridges are found
+PASS: two articulation points and two bridges
+PASS: Questions: a wrong answer is refused
+PASS: Questions: out-degree of A is 2
+PASS: Questions: matrix entry (B, A) is 0 for a one-way street
+PASS: Questions: edge list has 3 lines
+PASS: route reference cost
+PASS: Route: a vertex that is not a neighbour is refused
+PASS: Route: the canonical walk is optimal
+
+--- Predefined reference outcomes (EXPECT lines) ---
+PASS: the levels file loads and every EXPECT agrees with the oracles
+PASS: 2.1 reference route cost is 17
+PASS: 2.2 round 2 reference: negative cycle reachable
+PASS: 3.1 reference MST weight is 39
+PASS: 3.2 reference MST weight is 17
+PASS: 5.2 reference max flow is 23
+PASS: 4.2 round 2 reference: not bipartite
+PASS: a wrong EXPECT value is rejected when the file loads
+PASS: mission 2.1 heat budget comes from the stored reference
+
+--- ScoreManager: heat and stars ---
+PASS: heat capacity: ceil(1.5 x 7) + 2 = 13
+PASS: heat capacity: ceil(1.5 x 10) + 2 = 17
+PASS: heat capacity of a zero-cost route is 2
+PASS: a route mission uses the route formula
+PASS: route heat adds the travel cost; a negative cost never lowers it
+PASS: a mistake adds the penalty
+PASS: route: optimal cost and no mistakes = 3 stars
+PASS: route: cost 8 is within 1.25 x 7 = 8.75, no mistakes = 2 stars
+PASS: route: cost 9 (over 1.25 x reference) = 1 star
+PASS: route: within 1.25 x reference and one mistake = 2 stars
+PASS: route: two mistakes cap the stars at 1
+PASS: an invalid result gives 0 stars
+PASS: assisted play (Step / Run) gives at most 1 star
+PASS: a selection mission does not use the route formula
+PASS: selection: no mistakes = 3 stars
+PASS: selection: two mistakes = 2 stars
+PASS: selection: three mistakes = 1 star
+PASS: selection: the budget of 4 is not yet exceeded
+PASS: selection: the fifth mistake exhausts the budget = 0 stars
+PASS: a hint is paid for like one mistake
+
+--- LevelManager and the ten graphs ---
+PASS: levels/escape_levels.txt loads and every mission passes its checks
+PASS: ten missions
+PASS: level numbers map to indexes 0..9
+PASS: five acts with two missions each, in order
+PASS: every vertex has fixed coordinates inside the canvas
+PASS: every mission has a title, instructions, a hint and an explanation
+PASS: mission kinds are read
+PASS: 2.2, 4.1 and 4.2 have two rounds
+PASS: Dijkstra mission has no negative weight
+PASS: Bellman-Ford mission has negative streets in both rounds
+PASS: 2.2 round 1: negative street, no negative cycle
+PASS: 2.2 round 2: a negative cycle reachable from the source
+PASS: 4.1: round 1 is a DAG, round 2 has a directed cycle
+PASS: 4.2: round 1 is bipartite, round 2 has an odd cycle
+PASS: 5.2 is a directed capacity network
+
+--- Missions played by a perfect player (clicks only) ---
+    mission 1.1: 4 moves, heat 0/4, 3 stars
+    mission 1.2: 13 moves, heat 0/4, 3 stars
+    mission 2.1: 14 moves, heat 17/28, 3 stars
+    mission 2.2: 29 moves, heat 0/4, 3 stars
+    mission 3.1: 9 moves, heat 0/4, 3 stars
+    mission 3.2: 6 moves, heat 0/4, 3 stars
+    mission 4.1: 10 moves, heat 0/4, 3 stars
+    mission 4.2: 14 moves, heat 0/4, 3 stars
+    mission 5.1: 14 moves, heat 0/4, 3 stars
+    mission 5.2: 11 moves, heat 0/4, 3 stars
+PASS: all ten missions can be completed
+PASS: a perfect player gets 3 stars and 0 mistakes on all ten missions
+PASS: every finished mission passed independent validation and has a reference answer
+
+--- Missions played with Run (assisted) ---
+PASS: Run completes every mission (stage by stage)
+PASS: assisted missions give exactly 1 star
+PASS: Step makes exactly one correct move
+
+--- Mistakes, heat, hints, restart ---
+PASS: 3.1: a wrong choice exists
+PASS: a wrong choice is a mistake and adds heat
+PASS: a wrong choice does not change the algorithm state
+PASS: a hint names the next move, costs 1 heat and changes nothing
+PASS: the hinted move is accepted
+PASS: Restart restores the initial mission state
+PASS: too many mistakes exhaust the heat budget: 0 stars
+PASS: no input is used after the mission is over
+PASS: after a failure the mission can be restarted
+PASS: an input the stage does not use is ignored (no mistake)
+
+--- Route mission 2.1: heat from travel cost ---
+PASS: the route budget is ceil(1.5 x optimal) + 2
+PASS: the Dijkstra stage adds no heat when played correctly
+PASS: driving the optimal route: heat equals the optimal cost, 3 stars
+
+--- Selection mission 2.2: heat is a separate non-negative penalty ---
+PASS: 2.2 does not use the route formula
+PASS: heat comes only from the mistake penalty, never from a negative weight
+
+--- Execution record and progress ---
+PASS: the session keeps an execution record with the validated stages
+PASS: save text round trip keeps the stars
+PASS: a wrong header is refused
+PASS: a short list of stars is refused
+PASS: a star value above 3 is refused
+PASS: the best result is kept
+PASS: total stars and cleared missions
+PASS: progress is saved to a file
+PASS: progress is loaded from a file
+
+========================================
+TOTAL: 211 passed, 0 failed
